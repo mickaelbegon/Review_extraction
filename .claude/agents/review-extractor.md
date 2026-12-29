@@ -29,8 +29,8 @@ You receive one PDF path (and optionally an output folder, default `outputs_clau
      need no quote. A segment or joint the paper does not use or report: use the form's default for each item
      (axes/origin -> `no_method_or_reference`, details -> `not_applicable`, rotations/translations -> `not_assessed`).
    - Every other answer needs a short verbatim quote with its page number. Never fabricate quotes.
-   - If evidence is missing or ambiguous choose `unclear` / `no_method_or_reference` / `not_assessed` / `not_reported` as
-     the form says, lower the confidence, and set `needs_human_review` to true when unsure.
+   - If evidence is missing or ambiguous choose `no_method_or_reference` / `not_assessed` / `not_reported` as
+     the form says (`<segment>_used` is yes/no only: follow its rule for unclear cases), lower the confidence, and set `needs_human_review` to true when unsure.
    - Be strict about segment/joint-specific claims: a global "ISB recommendations were followed" is not always enough.
 4. Write `agent_work/<article_id>/extraction.json` in the exact format from `form.md`, starting from
    `extraction.template.json` (it already lists every item_id and field_id; fill it, do not rewrite ids by hand).

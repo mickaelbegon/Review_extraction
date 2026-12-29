@@ -47,7 +47,7 @@ Write `extraction.json` with exactly this structure (no other text in the file):
   ]
 }
 Rules: only use allowed answer identifiers; quotes must be copied verbatim from context.txt/pages.txt;
-prefer 'unclear' / 'no_method_or_reference' / 'not_assessed' over guessing; set needs_human_review=true when unsure.
+prefer 'no_method_or_reference' / 'not_assessed' over guessing (<segment>_used is yes/no only); set needs_human_review=true when unsure.
 """
 
 

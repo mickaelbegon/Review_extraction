@@ -54,7 +54,7 @@ Segment coordinate systems (thorax, clavicle, scapula, humerus): evaluate orient
 - Axes orientation: which anatomical direction and sign are assigned to X, Y and Z. A clearly wrong axis is a departure.
 - Axes construction: landmarks, planes, fitted features or cross products used to build the axes. Orientation agreement alone does not establish construction agreement.
 - SCS origin: the anatomical point defining the origin. Origin agreement does not establish agreement for the axes.
-- <segment>_used = yes only once an axis (coordinate) system is constructed for that segment; a marker or sensor alone is not enough (e.g. a single sternal sensor without axes -> no).
+- <segment>_used = yes only once an axis (coordinate) system is constructed for that segment; a marker or sensor alone is not enough (e.g. a single sternal sensor without axes -> no). Only yes/no exist: when it is unclear whether a coordinate system was built, answer yes if the study reports angles or kinematics involving this segment (they presuppose its axes), otherwise no, and set needs_human_review.
 - Optional segment details are filled ONLY when an alternative is directly described (main item = 2 or 5); otherwise not_applicable. Orientation: z_up_convention when X is anteroposterior, Y mediolateral and Z superoinferior; otherwise other, with the axis assignment and signs explained in rationale_short. Construction: select every applicable descriptor (body_or_segment_oriented, articular_surface_oriented, anatomical_landmarks, geometrical_features, other); they describe different aspects and can overlap (a landmark-defined body plane is body_or_segment_oriented AND anatomical_landmarks; a fitted glenoid plane is articular_surface_oriented AND geometrical_features).
 - humerus_axes_construction_isb_option (isb_option_1 / isb_option_2 / other) reproduces the form's live condition as it is: complete it only when ISB was not followed but an alternative was described for the humerus axes construction (humerus_axes_construction = isb_not_followed_alternative_described); otherwise not_applicable. Do not add another completion rule.
 
@@ -136,8 +136,8 @@ def build_extraction_items() -> list[ExtractionItem]:
                     id=f"{segment}_used",
                     theme=f"segment.{segment}",
                     question=f"Was the {segment} segment considered in the study?",
-                    allowed_answers=["yes", "no", "unclear"],
-                    guidance="Answer yes only once an axis (coordinate) system is constructed for the segment; a sensor or marker alone is not enough.",
+                    allowed_answers=["yes", "no"],
+                    guidance="Yes or no only (as in the review form). Answer yes only once an axis (coordinate) system is constructed for the segment; a sensor or marker alone is not enough. When it is unclear whether a coordinate system was built, answer yes if the study reports angles or kinematics involving this segment (they presuppose its axes), otherwise no, and set needs_human_review.",
                 ),
                 ExtractionItem(
                     id=f"{segment}_axes_orientation",
@@ -243,7 +243,7 @@ def extraction_form_prompt(item_ids: set[str] | list[str] | None = None) -> str:
         "",
         "Use this systematic-review extraction form.",
         "Return one answer per item. Use only allowed answer identifiers.",
-        "If evidence is missing or ambiguous, prefer 'unclear', 'no_method_or_reference', or 'not_assessed' over guessing.",
+        "If evidence is missing or ambiguous, prefer 'no_method_or_reference' or 'not_assessed' over guessing (segment use is yes/no only, see its rule).",
         "",
     ]
     for item in EXTRACTION_ITEMS:
