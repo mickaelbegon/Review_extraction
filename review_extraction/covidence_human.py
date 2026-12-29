@@ -21,7 +21,7 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-from .agreement import cohen_kappa, compare_tables, wilson_ci, write_report
+from .agreement import cohen_kappa, compare_tables, domain_rows, wilson_ci, write_report
 from .form_schema import EXTRACTION_ITEMS
 from .variables import build_variables, load_results, result_to_row
 
@@ -321,29 +321,22 @@ def run(export: Path, claude_dirs: list[Path], out: Path, reps: int = 1000, seed
         [{"article_id": r["article_id"], "study": r["study"], "reviewer": r["reviewer"], "order": r["order"], "claude_available": r["article_id"] in claude} for r in records],
     )
 
-    comparisons = {
-        "human1_vs_human2": (r1, r2, set(double)),
-        "claude_vs_human1": (r1, claude, set(double)),
-        "claude_vs_human2": (r2, claude, set(double)),
-        "claude_vs_human1_all_rated": (r1, claude, None),
-    }
-    summary = []
+    from .rater_invariant import analyse
+
+    invariant = analyse(r1, r2, claude, reps=reps, seed=seed)
+    for name, rows in invariant.items():
+        _write_csv(out / f"invariant_{name}.csv", rows)
+    # Human-human at the binary-variable level (exact agreement is order-invariant; the Cohen kappa column there is not)
+    summary = invariant["overall"]
     for mode in ("full", "conditional"):
-        for label, (ta, tb, arts) in comparisons.items():
-            a, b = (ta, tb) if mode == "full" else conditional(ta, tb)
-            stats, domains, ids = compare_tables(a, b, articles=arts, reps=reps, seed=seed)
-            write_report(out / mode / label, stats, domains, {"label": label, "mode": mode, "n_articles_compared": len(ids), "articles": ids})
-            row = _summary(label, stats)
-            row["mode"], row["articles"] = mode, len(ids)
-            items = item_agreement(a, b, arts)
-            _write_csv(out / mode / label / "agreement_items.csv", items)
-            row.update(_item_summary(items))
-            summary.append(row)
+        a, b = (r1, r2) if mode == "full" else conditional(r1, r2)
+        stats, _, ids = compare_tables(a, b, articles=set(double), reps=reps, seed=seed)
+        write_report(out / mode / "human_vs_human_variables", stats, domain_rows(stats), {"mode": mode, "n_articles_compared": len(ids)})
         # Claude vs every individual rating (pooled over reviewers) and per reviewer
         pairs = pooled_pairs(claude, records, mode == "conditional")
         by_rev: dict[str, list[bool]] = defaultdict(list)
-        for _, a, b, rev in pairs:
-            by_rev[rev].append(a == b)
+        for _, x, y, rev in pairs:
+            by_rev[rev].append(x == y)
         _write_csv(
             out / mode / "claude_vs_each_reviewer.csv",
             [
@@ -361,7 +354,7 @@ def run(export: Path, claude_dirs: list[Path], out: Path, reps: int = 1000, seed
         [{"pair": p, "item_answers": len(v), "item_exact_agreement": round(sum(v) / len(v), 4)} for p, v in sorted(human_pairs.items())],
     )
     _write_csv(out / "summary.csv", summary)
-    _workbook(out, summary)
+    _workbook(out, invariant)
     (out / "meta.json").write_text(
         json.dumps(
             {
@@ -380,41 +373,32 @@ def run(export: Path, claude_dirs: list[Path], out: Path, reps: int = 1000, seed
     return summary
 
 
-def _workbook(out: Path, summary: list[dict[str, object]]) -> None:
+NOTES = [
+    ("Why", "The two reviewers of a study differ across studies, so rater 1 / rater 2 are arbitrary labels: only order-invariant statistics are reported."),
+    ("hh_agreement", "Exact agreement between the two humans (item level; a multi-response item is one set)."),
+    ("aih_agreement", "Per study, mean of (AI == human A) and (AI == human B): agreement of the AI with a human."),
+    ("difference", "aih_agreement - hh_agreement on the same studies; 95% CI = percentile bootstrap over studies."),
+    ("ai_non_inferior_margin_0.05", "True when the lower CI bound of the difference is above -0.05."),
+    ("hh_fleiss_kappa / hh_alpha", "Fleiss kappa (= Scott pi for 2 raters) and Krippendorff alpha (nominal) between the humans."),
+    ("aih_alpha", "Krippendorff alpha over the AI-human pairs."),
+    ("alpha_3_raters / alpha_gain_with_ai", "Alpha with the AI as a 3rd rater, and its change vs humans only (>= 0: the AI is not distinguishable from a human rater)."),
+    ("modes", "full: Covidence skip-logic blanks filled with the coding rules; conditional: dependent items kept only when the 2 humans AND the AI answered yes to the gate."),
+    ("domain / overall rows", "Agreement is pooled over items; kappa/alpha are the n-weighted mean of per-item coefficients (undefined items, e.g. one category only, left out)."),
+]
+
+
+def _workbook(out: Path, invariant: dict[str, list[dict[str, object]]]) -> None:
     from openpyxl import Workbook
 
     wb = Workbook()
     wb.remove(wb.active)
-    sheets = [("Summary", summary)]
+    sheets = [("Overall", invariant["overall"]), ("Domains", invariant["domains"]), ("Items", invariant["items"])]
     for mode in ("full", "conditional"):
-        for label in ("human1_vs_human2", "claude_vs_human1", "claude_vs_human2"):
-            with (out / mode / label / "agreement_domains.csv").open(encoding="utf-8-sig") as h:
-                sheets.append((f"{mode[:4]} dom {label.replace('_vs_', 'v')}"[:31], list(csv.DictReader(h))))
         with (out / mode / "claude_vs_each_reviewer.csv").open(encoding="utf-8-sig") as h:
-            sheets.append((f"{mode[:4]} claude v reviewer", list(csv.DictReader(h))))
-    items: dict[str, dict[str, object]] = {}
-    for mode in ("full", "conditional"):
-        for label in ("human1_vs_human2", "claude_vs_human1", "claude_vs_human2"):
-            with (out / mode / label / "agreement_items.csv").open(encoding="utf-8-sig") as h:
-                for r in csv.DictReader(h):
-                    row = items.setdefault(r["item_id"], {"item_id": r["item_id"], "domain": r["domain"]})
-                    row[f"{mode}:{label}:n"] = r["n_articles"]
-                    row[f"{mode}:{label}:agree"] = r["exact_agreement"]
-                    row[f"{mode}:{label}:kappa"] = r["kappa"]
-    sheets.insert(1, ("Items", list(items.values())))
-    # variable-level side by side
-    side: dict[str, dict[str, object]] = {}
-    for label in ("human1_vs_human2", "claude_vs_human1", "claude_vs_human2"):
-        for mode in ("full", "conditional"):
-            with (out / mode / label / "agreement_variables.csv").open(encoding="utf-8-sig") as h:
-                for r in csv.DictReader(h):
-                    row = side.setdefault(r["variable"], {"variable": r["variable"], "domain": r["domain"]})
-                    row[f"{mode}:{label}:n"] = r["n_articles"]
-                    row[f"{mode}:{label}:agree"] = r["exact_agreement"]
-                    row[f"{mode}:{label}:kappa"] = r["kappa"]
-    sheets.append(("Variables", list(side.values())))
+            sheets.append((f"{mode[:4]} AI vs reviewer", list(csv.DictReader(h))))
     with (out / "full" / "human_pairs.csv").open(encoding="utf-8-sig") as h:
         sheets.append(("Human pairs", list(csv.DictReader(h))))
+    sheets.append(("Notes", [{"term": k, "meaning": v} for k, v in NOTES]))
     for title, rows in sheets:
         ws = wb.create_sheet(title)
         if not rows:

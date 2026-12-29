@@ -534,7 +534,7 @@ Current limitation: without an official Covidence API configured here, the proje
 python -m review_extraction.covidence_human --export review_722516_<date>.xlsx --claude outputs_consensus --claude outputs_test10 --claude outputs_validation --out agreement_covidence
 ```
 
-The Covidence export (one row per reviewer) is mapped to the form codes. The two reviewers of a study are "human 1" (first row) and "human 2". Two analyses: `full` (fields hidden by Covidence skip logic are filled with the coding rules, as for Claude) and `conditional` (dependent items compared only when both raters answer "yes" to the gating question). Outputs: `agreement_summary.xlsx` (summary, items, binary variables, domains, agreement per reviewer and per pair). Results contain reviewer names: `agreement_covidence/` is not versioned.
+The Covidence export (one row per reviewer) is mapped to the form codes. The two reviewers change from study to study: only rater-order-invariant statistics are reported (`review_extraction/rater_invariant.py`): human-human agreement, Fleiss kappa and Krippendorff alpha; AI-human agreement (mean over the two humans) minus human-human agreement on the same studies, study-level bootstrap CI, non-inferiority at -5 points; alpha with the AI as a 3rd rater. Two analyses: `full` (fields hidden by Covidence skip logic are filled with the coding rules, as for Claude) and `conditional` (dependent items compared only when both raters answer "yes" to the gating question). Outputs: `agreement_summary.xlsx` (summary, items, binary variables, domains, agreement per reviewer and per pair). Results contain reviewer names: `agreement_covidence/` is not versioned.
 
 ## Tests
 

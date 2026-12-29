@@ -1,0 +1,198 @@
+"""Rater-order-invariant agreement for studies rated by two interchangeable humans (different people per study) and the AI.
+
+Why: in Covidence the two reviewers of a study are not the same people across studies, so "rater 1" / "rater 2"
+are arbitrary labels. Cohen's kappa (rater-specific marginals) and "AI vs rater 1 / AI vs rater 2" comparisons depend
+on that arbitrary order. This module only uses statistics that are invariant to it:
+
+1. Human-human: exact agreement, Fleiss' kappa (= Scott's pi for 2 raters) and Krippendorff's alpha (nominal).
+2. AI-human vs human-human, paired on the same studies: per study, AIH = mean(AI == H_a, AI == H_b) and
+   HH = (H_a == H_b); difference AIH - HH with a percentile bootstrap CI over studies; non-inferiority when the lower
+   CI bound is above -margin (default 0.05).
+3. AI as a third rater: Krippendorff's alpha for (H_a, H_b) vs (H_a, H_b, AI); alpha of the AI-human pairs.
+
+Values are item-level (a multi-response item is one set). Modes: "full" (Covidence skip-logic blanks filled by the
+coding rules) and "conditional" (dependent items kept only when ALL raters of the triad answered yes to the gate, so
+the paired comparison uses identical studies). Kappa/alpha of a domain or overall row = n-weighted mean of the
+per-item coefficients (items whose coefficient is undefined, e.g. a single category, are left out).
+"""
+
+from __future__ import annotations
+
+import random
+from collections import Counter, defaultdict
+
+from .covidence_human import _gate_of, item_value
+from .form_schema import EXTRACTION_ITEMS
+
+MARGIN = 0.05
+
+
+def fleiss_kappa(units: list[list[str]]) -> float | None:
+    """Fleiss' kappa for units with the same number m >= 2 of ratings (None if undefined)."""
+    units = [u for u in units if len(u) >= 2]
+    if not units:
+        return None
+    m = len(units[0])
+    if any(len(u) != m for u in units):
+        raise ValueError("Fleiss' kappa needs the same number of ratings per unit")
+    totals: Counter = Counter()
+    p_bar = 0.0
+    for u in units:
+        c = Counter(u)
+        totals.update(c)
+        p_bar += (sum(v * v for v in c.values()) - m) / (m * (m - 1))
+    p_bar /= len(units)
+    n = sum(totals.values())
+    pe = sum((v / n) ** 2 for v in totals.values())
+    if abs(1 - pe) < 1e-12:
+        return None
+    return (p_bar - pe) / (1 - pe)
+
+
+def krippendorff_alpha(units: list[list[str]]) -> float | None:
+    """Krippendorff's alpha, nominal data; units may have different numbers of ratings (units with < 2 are ignored)."""
+    coincid: dict[tuple[str, str], float] = defaultdict(float)
+    for u in units:
+        m = len(u)
+        if m < 2:
+            continue
+        for i, a in enumerate(u):
+            for j, b in enumerate(u):
+                if i != j:
+                    coincid[(a, b)] += 1 / (m - 1)
+    n_c: Counter = Counter()
+    for (a, _), v in coincid.items():
+        n_c[a] += v
+    n = sum(n_c.values())
+    if n <= 1:
+        return None
+    observed = sum(v for (a, b), v in coincid.items() if a != b)
+    expected = (n * n - sum(v * v for v in n_c.values())) / (n - 1)
+    if expected == 0:
+        return None
+    return 1 - observed / expected
+
+
+def _mask(rows: list[dict[str, str]], item_id: str) -> bool:
+    """True when the item is evaluable for this set of raters in conditional mode (all answered yes to its gate)."""
+    gate = _gate_of(item_id)
+    return gate is None or all(r.get(gate) == "yes" for r in rows)
+
+
+def triads(h_a: dict, h_b: dict, ai: dict, studies: list[str], conditional: bool) -> dict[str, list[tuple[str, str, str, str]]]:
+    """item_id -> [(study, Ha, Hb, AI)] with all three values present."""
+    out: dict[str, list[tuple[str, str, str, str]]] = defaultdict(list)
+    for s in studies:
+        rows = [h_a[s], h_b[s], ai[s]]
+        for item in EXTRACTION_ITEMS:
+            if conditional and not _mask(rows, item.id):
+                continue
+            a, b, c = (item_value(r, item.id) for r in rows)
+            if a and b and c:  # prefixed so that pooled statistics never merge categories of different items
+                out[item.id].append((s, f"{item.id}={a}", f"{item.id}={b}", f"{item.id}={c}"))
+    return out
+
+
+def _per_item(fn, units_by_item: dict[str, list[list[str]]]) -> float | None:
+    """n-weighted mean over items of a per-item coefficient (pooling raw values across items is not meaningful)."""
+    num = den = 0.0
+    for units in units_by_item.values():
+        v = fn(units)
+        if v is not None:
+            num += v * len(units)
+            den += len(units)
+    return num / den if den else None
+
+
+def _stats(data: list[tuple[str, str, str, str]]) -> dict[str, object]:
+    hh = [a == b for _, a, b, _ in data]
+    aih = [((c == a) + (c == b)) / 2 for _, a, b, c in data]
+    n = len(data)
+    groups: dict[str, list[tuple]] = defaultdict(list)
+    for t in data:
+        groups[t[1].split("=", 1)[0]].append(t)
+    hh_units = {k: [[a, b] for _, a, b, _ in v] for k, v in groups.items()}
+    return {
+        "n_answers": n,
+        "hh_agreement": sum(hh) / n,
+        "aih_agreement": sum(aih) / n,
+        "difference": (sum(aih) - sum(hh)) / n,
+        "hh_fleiss_kappa": _per_item(fleiss_kappa, hh_units),
+        "hh_alpha": _per_item(krippendorff_alpha, hh_units),
+        "aih_alpha": _per_item(krippendorff_alpha, {k: [[a, c] for _, a, _, c in v] + [[b, c] for _, _, b, c in v] for k, v in groups.items()}),
+        "alpha_3_raters": _per_item(krippendorff_alpha, {k: [[a, b, c] for _, a, b, c in v] for k, v in groups.items()}),
+    }
+
+
+def _boot(data_by_study: dict[str, list[tuple]], fn, reps: int, seed: str) -> tuple[float, float] | None:
+    studies = sorted(data_by_study)
+    if len(studies) < 2:
+        return None
+    rng = random.Random(seed)
+    values = []
+    for _ in range(reps):
+        sample = [rng.choice(studies) for _ in studies]
+        rows = [t for s in sample for t in data_by_study[s]]
+        v = fn(rows)
+        if v is not None:
+            values.append(v)
+    if len(values) < reps / 2:
+        return None
+    values.sort()
+    return values[int(0.025 * (len(values) - 1))], values[int(0.975 * (len(values) - 1))]
+
+
+def _by_study(data):
+    d = defaultdict(list)
+    for t in data:
+        d[t[0]].append(t)
+    return d
+
+
+def _diff(rows):
+    return None if not rows else _stats(rows)["difference"]
+
+
+def _alpha_gain(rows):
+    if not rows:
+        return None
+    s = _stats(rows)
+    return None if s["alpha_3_raters"] is None or s["hh_alpha"] is None else s["alpha_3_raters"] - s["hh_alpha"]
+
+
+def _r(x, k=4):
+    return "" if x is None else round(x, k)
+
+
+def _row(label: dict[str, object], data, reps: int, seed: str, margin: float, with_alpha_ci: bool) -> dict[str, object]:
+    s = _stats(data)
+    by = _by_study(data)
+    ci = _boot(by, _diff, reps, seed)
+    row = dict(label)
+    row.update({k: _r(v) for k, v in s.items()})
+    row["n_studies"] = len(by)
+    row["difference_ci95_low"], row["difference_ci95_high"] = (_r(ci[0]), _r(ci[1])) if ci else ("", "")
+    row[f"ai_non_inferior_margin_{margin:g}"] = bool(ci and ci[0] > -margin)
+    if with_alpha_ci:
+        g = _boot(by, _alpha_gain, reps, seed + ":alpha")
+        row["alpha_gain_with_ai"] = _r(_alpha_gain(data))
+        row["alpha_gain_ci95_low"], row["alpha_gain_ci95_high"] = (_r(g[0]), _r(g[1])) if g else ("", "")
+    return row
+
+
+def analyse(h_a: dict, h_b: dict, ai: dict, *, reps: int = 1000, seed: int = 20260101, margin: float = MARGIN) -> dict[str, list[dict[str, object]]]:
+    studies = sorted(set(h_a) & set(h_b) & set(ai))
+    theme = {i.id: i.theme for i in EXTRACTION_ITEMS}
+    out: dict[str, list[dict[str, object]]] = {"overall": [], "domains": [], "items": []}
+    for mode in ("full", "conditional"):
+        data = triads(h_a, h_b, ai, studies, mode == "conditional")
+        everything = [t for item in data for t in data[item]]
+        out["overall"].append(_row({"mode": mode, "items": len(data)}, everything, reps, f"{seed}:{mode}", margin, True))
+        by_dom: dict[str, list] = defaultdict(list)
+        for item, rows in data.items():
+            by_dom[theme[item]] += rows
+            if rows:
+                out["items"].append(_row({"mode": mode, "item_id": item, "domain": theme[item]}, rows, reps, f"{seed}:{mode}:{item}", margin, False))
+        for dom, rows in by_dom.items():
+            out["domains"].append(_row({"mode": mode, "domain": dom}, rows, reps, f"{seed}:{mode}:{dom}", margin, True))
+    return out
