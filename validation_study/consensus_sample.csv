@@ -1,0 +1,90 @@
+﻿article_id,subset,label
+cov1314,consensus,Abobakr 2019 | RGB-D ergonomic assessment system of adopted working postures
+cov4800,consensus,Abreu 2017 | Assessment of microsoft kinect in the monitoring and rehabilitation of stroke patients
+cov4799,consensus,Akbari-Shandiz 2017 | Three-dimensional glenohumeral joint kinematic analyses from asynchronous biplane fluoroscopy using an interpolation technique
+cov2500,consensus,Amasay 2010 | In Vivo Measurement of Humeral Elevation Angles and Exposure Using a Triaxial Accelerometer
+cov630,consensus,Amrein 2023 | Machine-Learning-Based Methodology for Estimation of Shoulder Load in Wheelchair-Related Activities Using Wearables
+cov481,consensus,Andro 2024 | Orientation of the Scapula in the Standing Position
+cov844,consensus,"Asakawa 2022 | Shoulder, elbow, and wrist joint angle excursions vary by gesture during touchscreen interaction"
+cov688,consensus,Asgari 2022 | Design and Preliminary Evaluation of a Wearable Passive Cam-Based Shoulder Exoskeleton
+cov554,consensus,"Axford 2023 | Development of a Cadaveric Shoulder Motion Simulator with Open-Loop Iterative Learning for Dynamic, Multiplanar Motion: A Preliminary Study"
+cov791,consensus,Barfield 2023 | Preliminary Analysis of Closed Kinetic Chain Upper Extremity Stability Test Differences Between Healthy and Previously Injured/In-Pain Baseball Pitchers
+cov1079,consensus,Barfield 2021 | Relationship Between Humeral Energy Flow During the Baseball Pitch and Glenohumeral Stability
+cov288,consensus,Bhagat 2024 | Role of joint interactions in upper limb joint movements: a disability simulation study using wearable inertial sensors for 3D motion capture
+cov1828,consensus,Blana 2016 | Feasibility of using combined EMG and kinematic signals for prosthesis control: A simulation study using a virtual reality environment
+cov2588,consensus,Bourne 2009 | A New Subject-Specific Skin Correction Factor for Three-Dimensional Kinematic Analysis of the Scapula
+cov2504,consensus,Braman 2010 | Three-dimensional in vivo kinematics of an osteoarthritic shoulder before and after total shoulder arthroplasty
+cov1756,consensus,Bruce 2017 | Principal components analysis to characterise fatigue-related changes in technique: Application to double under jump rope
+cov3306,consensus,Carnevale 2024 | A M-IMU-to-Segment Alignment Procedure for Shoulder Angles Estimation: A Preliminary Study
+cov3305,consensus,Caruso 2024 | A Constrained-Based Optimization Method for Real-Time Kinematics Using Magneto-Inertial Signals: Application to Upper Limb Joint Angles Estimation during Prolonged Recordings
+cov2377,consensus,Chopp 2012 | Resolving the contributions of fatigue-induced migration and scapular reorientation on the subacromial space: An orthopaedic geometric simulation analysis
+cov1614,consensus,Contemori 2018 | Shoulder position sense in volleyball players with infraspinatus atrophy secondary to suprascapular nerve neuropathy
+cov3070,consensus,Curran 2025 | Contributions of Muscle Forces to Stability and Mobility in Radiography-Driven Models of Total Shoulder Arthroplasty
+cov1856,consensus,Holt 2016 | Hip and upper extremity kinematics in youth baseball pitchers
+cov2533,consensus,Huang 2010 | A Comparison of Throwing Kinematics between Youth Baseball Players with and without a History of Medical Elbow Pain
+cov1913,consensus,Huber 2015 | Validity and reliability of Kinect skeleton for measuring shoulder joint angles: a feasibility study
+cov335,consensus,Hung 2024 | Residual kinematic deviations of the shoulder during humeral elevation after conservative treatment for mid-shaft clavicle fractures
+cov2113,consensus,Ichihashi 2014 | Kinematic characteristics of the scapula and clavicle during military press exercise and shoulder flexion
+cov2342,consensus,Jackson 2012 | Improvements in measuring shoulder joint kinematics
+cov644,consensus,Jacquier-Bret 2023 | Ergonomic risk assessment during massage among physiotherapists: Introduction of generic postures notion
+cov2622,consensus,Jacquier-Bret 2009 | Adaptation of Joint Flexibility During a Reach-to-Grasp Movement
+cov1925,consensus,Jagodnik 2015 | An optimized proportional-derivative controller for the human upper extremity with gravity
+cov2420,consensus,Jaspers 2011 | Three-dimensional upper limb movement characteristics in children with hemiplegic cerebral palsy and typically developing children
+cov728,consensus,Kamonseki 2023 | Scapular movement training is not superior to standardized exercises in the treatment of individuals with chronic shoulder pain and scapular dyskinesis: randomized controlled trial
+cov2713,consensus,Kedgley 2007 | In vitro kinematics of the shoulder following rotator cuff injury
+cov171,consensus,Khaki 2025 | Mechanical correction in kinesiology and mulligan taping: A comparative study on scapular dyskinesis in computer users
+cov2140,consensus,Kim 2014 | Kinematic analysis of upper extremity movement during drinking in hemiplegic subjects
+cov309,consensus,Köhler 2024 | How the acceleration phase influences energy flow and the resulting joint moments of the throwing shoulder in the deceleration phase of the javelin throw
+cov435,consensus,Konghakote 2024 | Effects of slouched sitting posture on clavicular and scapular orientations and movements in individuals with neck pain with scapular dysfunction
+cov1905,consensus,Lädermann 2016 | Kinematics of the shoulder joint in tennis players
+cov747,consensus,Li 2022 | Ergonomic Assessment Method of Risk Factors for Musculoskeletal Disorders Associated with Sitting Postures
+cov1767,consensus,Lin 2016 | Four-week exercise program does not change rotator cuff muscle activation and scapular kinematics in healthy subjects
+cov1672,consensus,Lixandrao 2017 | Bilateral changes in 3-D scapular kinematics in individuals with chronic stroke
+cov1885,consensus,López-Pascual 2016 | The reliability of humerothoracic angles during arm elevation depends on the representation of rotations
+cov5656,consensus,Louis 2011 | Evaluation of wheelchair propulsion for prevention of upper-limb musculoskeletal disorders
+cov773,consensus,Maciukiewicz 2022 | An evaluation of upper limb strength and range of motion of breast cancer survivors immediately following treatment
+cov1041,consensus,Maciukiewicz 2021 | Wrapping technique and wrapping height interact to modify physical exposures during manual pallet wrapping
+cov2002,consensus,Maenhout 2015 | Acromiohumeral Distance and 3-Dimensional Scapular Position Change After Overhead Muscle Fatigue
+cov1993,consensus,Maier 2015 | Can reverse shoulder arthroplasty in post-traumatic revision surgery restore the ability to perform activities of daily living?
+cov798,consensus,Maillet 2022 | Influence of experience on kinematics of upper limbs during sewing gesture
+cov1680,consensus,Mailleux 2017 | Clinical assessment and three-dimensional movement analysis: An integrated approach for upper limb evaluation in children with unilateral cerebral palsy
+cov1427,consensus,Marsan 2019 | Biomechanical analysis of the golf swing: methodological effect of angular velocity component on the identification of the kinematic sequence
+cov1492,consensus,"Mason 2018 | Bilateral scapular kinematics, asymmetries and shoulder pain in wheelchair athletes"
+cov789,consensus,Nomura 2022 | Relationship between scapular control during isometric shoulder flexion and scapular motion during baseball pitching: a cross-sectional study
+cov6629,consensus,"Okamoto 2018 | Three-dimensional kinematic analysis of glenohumeral, scapular, and thoracic angles at maximum shoulder external rotation associated with baseball shadow pitching: comparison with normal pitching"
+cov2503,consensus,Oliver 2010 | PELVIS AND TORSO KINEMATICS AND THEIR RELATIONSHIP TO SHOULDER KINEMATICS IN HIGH-SCHOOL BASEBALL PITCHERS
+cov1319,consensus,Oliver 2019 | Effects of a Simulated Game on Upper Extremity Pitching Mechanics and Muscle Activations Among Various Pitch Types in Youth Baseball Pitchers
+cov1952,consensus,Oliver 2015 | Hip range of motion and scapula position in youth baseball pitching pre and post simulated game
+cov1938,consensus,Pandis 2015 | Shoulder muscle forces during driving: Sudden steering can load the rotator cuff beyond its repair limit
+cov2026,consensus,Parrington 2015 | Kinematics of preferred and non-preferred handballing in Australian football
+cov252,consensus,Pei 2025 | A Human-Centered Kinematics Design Optimization of Upper Limb Rehabilitation Exoskeleton Based on Configuration Manifold
+cov282,consensus,Philp 2025 | Quantifying Morphological Changes in Middle Trapezius With Ultrasonography and Histogram Matching for Participants With and Without Facioscapulohumeral Dystrophy
+cov1119,consensus,Pigg 2020 | Distribution of tremor among the major degrees of freedom of the upper limb in subjects with Essential Tremor
+cov9336,consensus,Plummer 2015 | The effects of aerobic fatigue on jump shot kinematics in team handball players
+cov2554,consensus,"Prange 2010 | An explorative, cross-sectional study into abnormal muscular coupling during reach in chronic stroke patients"
+cov1825,consensus,Prinold 2016 | Scapula kinematics of pull-up techniques: Avoiding impingement risk with training changes
+cov1193,consensus,"Quittmann 2022 | Biomechanics of all-out handcycling exercise: kinetics, kinematics and muscular activity of a 15-s sprint test in able-bodied participants"
+cov2681,consensus,Rab 2008 | Shoulder motion description: The ISB and Globe methods are identical
+cov315,consensus,Rai 2025 | Surgical Parameters During Reverse Shoulder Arthroplasty Predict Post-Surgical Kinematics During the Hand-to-Head Motion
+cov1233,consensus,Ribeiro 2020 | Comparison of scapular kinematics and muscle strength between those with a positive and a negative Scapular Assistance Test
+cov1062,consensus,Richardson 2021 | An individualized linear model approach for estimating scapular kinematics during baseball pitching
+cov692,consensus,Richardson 2022 | Evaluation of approaches to estimate scapular kinematics during baseball pitching
+cov1920,consensus,Robert-Lachaine 2015 | Shoulder Coordination During Full-Can and Empty-Can Rehabilitation Exercises
+cov808,consensus,Rodrigues 2022 | Ergonomic assessment of office worker postures using 3D automated joint angle assessment
+cov2659,consensus,Roy 2008 | Upper limb motor strategies in persons with and without shoulder impingement syndrome across different speeds of movement
+cov1437,consensus,Russo 2019 | Scapular Stabilization Limits Glenohumeral Stretching in Children With Brachial Plexus Injuries
+cov126,consensus,"Santos 2025 | Effect of humeral rotation on rotator cuff strain, loading and kinematics: an in vitro study"
+cov926,consensus,Scarborough 2021 | Comparison of Kinematic Sequences During Curveball and Fastball Baseball Pitches
+cov4268,consensus,Semjonova 2019 | Assessment of shoulder girdle elevation motion using daid smart shirt: A reliability and validity study
+cov224,consensus,Serenza 2025 | Kinematic analysis of upper limb fractures: Insights for rehabilitation strategies
+cov598,consensus,Siegert 2023 | Practical considerations for determination of scapular internal rotation and its relevance in reverse total shoulder arthroplasty planning
+cov2537,consensus,Slawinski 2010 | Segment-interaction in sprint start: Analysis of 3D angular velocity and kinetic energy in elite sprinters
+cov2207,consensus,Whiteside 2013 | The Effect of Age on Discrete Kinematics of the Elite Female Tennis Serve
+cov5323,consensus,Xu 2013 | Shoulder joint loading and posture during medicine cart pushing task
+cov1643,consensus,Xu 2017 | Using the Microsoft Kinect™ to assess 3-D shoulder kinematics during computer use
+cov955,consensus,Yang 2021 | Sex-specific effects of muscle fatigue on upper body kinematics and discomfort during a repetitive point task performed on a sit-stand stool
+cov855,consensus,Yoshimi 2022 | Effect of thoracic expansion restriction on scapulothoracic and glenohumeral joint motion during shoulder external rotation
+cov1710,consensus,Zabihhosseinian 2017 | Neck muscle fatigue differentially alters scapular and humeral kinematics during humeral elevation in subclinical neck pain participants versus healthy controls
+cov1167,consensus,Zaferiou 2020 | Patient-specificity of scapular orientation measurements using an acromion marker cluster with multiple calibration poses
+cov2315,consensus,Zakani 2012 | Analyzing shoulder translation with navigation technology
+cov59,consensus,Zappa 2025 | Differences in Fast and Slow Exchange Durations in Youth Baseball Catchers
