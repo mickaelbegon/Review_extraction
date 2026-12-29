@@ -71,6 +71,17 @@ class AgentIoTests(unittest.TestCase):
         result, _ = finalize(self.pdf, self.tmp / "work", self.tmp / "out")
         self.assertTrue(result.answers[0].review_required)
 
+    def test_single_response_item_rejects_several_answers(self) -> None:
+        def change(answers):
+            for a in answers:
+                if a["item_id"] == "thorax_used":
+                    a["answer"] = ["yes", "no"]
+
+        self._write(change)
+        result, errors = finalize(self.pdf, self.tmp / "work", self.tmp / "out")
+        self.assertIsNone(result)
+        self.assertTrue(any("single-response" in e for e in errors))
+
     def test_fabricated_quote_flags_review(self) -> None:
         self._write(lambda a: a[0].update(answer="skin_markers_3d_optical", evidence=[{"page": 1, "quote": "never written", "relevance": "x"}]))
         result, _ = finalize(self.pdf, self.tmp / "work", self.tmp / "out")

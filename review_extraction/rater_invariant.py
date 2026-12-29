@@ -10,6 +10,10 @@ on that arbitrary order. This module only uses statistics that are invariant to 
    CI bound is above -margin (default 0.05).
 Item-level tests: two-sided paired sign-flip permutation test on per-study differences (exact when <= 16 non-zero
 studies), Holm-adjusted over the items of each mode.
+2b. "Matches at least one": AI == H_a or AI == H_b, compared with the symmetric human counterpart (each human matches
+   the other human or the AI, averaged over the two humans) — comparing AI-any with plain R-R would favour the AI,
+   which gets two chances. Also: AI agreement when the humans agree, and how often the AI sides with one of them
+   when they disagree.
 3. AI as a third rater: Krippendorff's alpha for (H_a, H_b) vs (H_a, H_b, AI); alpha of the AI-human pairs.
 
 Values are item-level (a multi-response item is one set). Modes: "full" (Covidence skip-logic blanks filled by the
@@ -114,8 +118,18 @@ def _stats(data: list[tuple[str, str, str, str]]) -> dict[str, object]:
     for t in data:
         groups[t[1].split("=", 1)[0]].append(t)
     hh_units = {k: [[a, b] for _, a, b, _ in v] for k, v in groups.items()}
+    ai_any = [c in (a, b) for _, a, b, c in data]
+    human_any = [((a in (b, c)) + (b in (a, c))) / 2 for _, a, b, c in data]
+    agree = [c == a for _, a, b, c in data if a == b]
+    split = [c in (a, b) for _, a, b, c in data if a != b]
     return {
         "n_answers": n,
+        "ai_matches_any": sum(ai_any) / n,
+        "human_matches_any": sum(human_any) / n,
+        "any_difference": (sum(ai_any) - sum(human_any)) / n,
+        "ai_agrees_when_humans_agree": sum(agree) / len(agree) if agree else None,
+        "humans_disagree_share": len(split) / n,
+        "ai_sides_with_one_when_humans_disagree": sum(split) / len(split) if split else None,
         "hh_agreement": sum(hh) / n,
         "aih_agreement": sum(aih) / n,
         "difference": (sum(aih) - sum(hh)) / n,
@@ -206,6 +220,8 @@ def _row(label: dict[str, object], data, reps: int, seed: str, margin: float, wi
     row["n_studies"] = len(by)
     row["difference_ci95_low"], row["difference_ci95_high"] = (_r(ci[0]), _r(ci[1])) if ci else ("", "")
     row[f"ai_non_inferior_margin_{margin:g}"] = bool(ci and ci[0] > -margin)
+    any_ci = _boot(by, lambda rows: None if not rows else _stats(rows)["any_difference"], reps, seed + ":any")
+    row["any_difference_ci95_low"], row["any_difference_ci95_high"] = (_r(any_ci[0]), _r(any_ci[1])) if any_ci else ("", "")
     if with_alpha_ci:
         g = _boot(by, _alpha_gain, reps, seed + ":alpha")
         row["alpha_gain_with_ai"] = _r(_alpha_gain(data))

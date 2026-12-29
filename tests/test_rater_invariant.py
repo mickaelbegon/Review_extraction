@@ -41,3 +41,13 @@ def test_holm_and_sign_flip():
     assert sign_flip_p(same) == 1.0
     worse = [(f"s{i}", "x", "x", "y") for i in range(6)]  # AI disagrees with two agreeing humans in 6 studies
     assert math.isclose(sign_flip_p(worse), 2 / 64)
+
+
+def test_matches_any():
+    from review_extraction.rater_invariant import _stats
+
+    s = _stats([("s1", "x", "x", "x"), ("s2", "x", "y", "x"), ("s3", "x", "y", "z")])
+    assert math.isclose(s["ai_matches_any"], 2 / 3)
+    assert math.isclose(s["human_matches_any"], (1 + 0.5 + 0) / 3)
+    assert s["ai_agrees_when_humans_agree"] == 1.0
+    assert s["ai_sides_with_one_when_humans_disagree"] == 0.5

@@ -24,6 +24,7 @@ from .export import write_csv_summary, write_xlsx_summary
 from .form_schema import EXTRACTION_ITEMS, consistency_errors, extraction_form_prompt
 from .models import ArticleResult, Evidence, ExtractedAnswer, FinalAnswer, StudyMetadataField
 from .highlight import write_highlighted_pdf
+from .variables import is_multi_response
 from .pdf_ingest import FigurePage, extract_pdf_text, find_figure_pages, render_pages
 from .study_metadata_schema import STUDY_METADATA_ITEMS, study_metadata_prompt
 from .variables import result_to_row, write_wide_csv
@@ -126,6 +127,7 @@ def finalize(pdf: Path, work_dir: Path, out_dir: Path) -> tuple[ArticleResult | 
         return None, [str(exc)]
 
     allowed = {item.id: set(item.allowed_answers) for item in EXTRACTION_ITEMS}
+    single = {item.id for item in EXTRACTION_ITEMS if not is_multi_response(item)}
     seen = [a.item_id for a in answers]
     errors += [f"Missing item: {i}" for i in allowed if i not in seen]
     errors += [f"Unknown item: {i}" for i in seen if i not in allowed]
@@ -135,6 +137,10 @@ def finalize(pdf: Path, work_dir: Path, out_dir: Path) -> tuple[ArticleResult | 
         bad = [v for v in values if answer.item_id in allowed and v not in allowed[answer.item_id]]
         if bad:
             errors.append(f"{answer.item_id}: not allowed {bad}; allowed: {sorted(allowed[answer.item_id])}")
+        if answer.item_id in single and len(values) != 1:
+            errors.append(f"{answer.item_id}: single-response item, give exactly one answer (got {values})")
+        if answer.item_id in allowed and answer.item_id not in single and len(values) == 0:
+            errors.append(f"{answer.item_id}: multi-response item, select at least one option")
     meta_ids = {m.field_id for m in metadata}
     errors += [f"Missing metadata field: {item.id}" for item in STUDY_METADATA_ITEMS if item.id not in meta_ids]
     if not errors:
