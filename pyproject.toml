@@ -40,6 +40,7 @@ review-agreement = "review_extraction.agreement:main"
 review-sample = "review_extraction.sampling:main"
 review-binary = "review_extraction.variables:main"
 review-validation = "review_extraction.validation_run:main"
+review-human-agreement = "review_extraction.covidence_human:main"
 
 [tool.setuptools.packages.find]
 include = ["review_extraction*"]

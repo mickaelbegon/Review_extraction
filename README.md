@@ -528,6 +528,14 @@ Fichiers produits:
 
 Limite actuelle: sans API Covidence officielle configuree ici, le projet ne se connecte pas directement au site Covidence. On evite donc l'automatisation fragile du navigateur/login et on passe par les exports/imports fichiers.
 
+### Accord a partir d'un export Covidence (humain-humain et Claude-humain)
+
+```powershell
+python -m review_extraction.covidence_human --export review_722516_<date>.xlsx --claude outputs_consensus --claude outputs_test10 --claude outputs_validation --out agreement_covidence
+```
+
+L'export Covidence (une ligne par evaluateur) est converti vers les codes du formulaire. Les deux evaluateurs d'une etude sont "humain 1" (premiere ligne) et "humain 2". Deux analyses: `full` (les champs masques par la logique de saut de Covidence sont remplis avec les regles de codage, comme pour Claude) et `conditional` (items dependants compares seulement si les deux evaluateurs repondent "yes" a la question-filtre). Sorties: `agreement_summary.xlsx` (resume, items, variables binaires, domaines, accord par evaluateur et par paire). Les resultats contiennent les noms des evaluateurs: `agreement_covidence/` n'est pas versionne.
+
 ## Tests
 
 Les tests unitaires utilisent `unittest`, donc ils peuvent tourner sans `pytest`:
