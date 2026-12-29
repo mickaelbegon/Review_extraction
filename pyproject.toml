@@ -39,6 +39,9 @@ review-agent-io = "review_extraction.agent_io:main"
 review-agreement = "review_extraction.agreement:main"
 review-sample = "review_extraction.sampling:main"
 review-binary = "review_extraction.variables:main"
+review-validation = "review_extraction.validation_run:main"
+review-human-agreement = "review_extraction.covidence_human:main"
+review-reviewer-agreement = "review_extraction.reviewer_agreement:main"
 
 [tool.setuptools.packages.find]
 include = ["review_extraction*"]

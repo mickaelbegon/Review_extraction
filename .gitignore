@@ -13,3 +13,14 @@ study_pages/
 *.egg-info/
 agent_work/
 outputs_claude_agent/
+pdf_validation/
+outputs_validation/
+pdf_test10/
+outputs_test10/
+pdf_consensus/
+outputs_consensus/
+agreement_covidence/
+pdf_single/
+outputs_single/
+pdf_rerun_unclear/
+outputs_rerun_unclear/
