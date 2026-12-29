@@ -8,6 +8,8 @@ on that arbitrary order. This module only uses statistics that are invariant to 
 2. AI-human vs human-human, paired on the same studies: per study, AIH = mean(AI == H_a, AI == H_b) and
    HH = (H_a == H_b); difference AIH - HH with a percentile bootstrap CI over studies; non-inferiority when the lower
    CI bound is above -margin (default 0.05).
+Item-level tests: two-sided paired sign-flip permutation test on per-study differences (exact when <= 16 non-zero
+studies), Holm-adjusted over the items of each mode.
 3. AI as a third rater: Krippendorff's alpha for (H_a, H_b) vs (H_a, H_b, AI); alpha of the AI-human pairs.
 
 Values are item-level (a multi-response item is one set). Modes: "full" (Covidence skip-logic blanks filled by the
@@ -142,6 +144,37 @@ def _boot(data_by_study: dict[str, list[tuple]], fn, reps: int, seed: str) -> tu
     return values[int(0.025 * (len(values) - 1))], values[int(0.975 * (len(values) - 1))]
 
 
+def sign_flip_p(data: list[tuple[str, str, str, str]], reps: int = 10000, seed: str = "") -> float:
+    """Two-sided paired permutation test of mean(AIH - HH) = 0: per-study differences with random signs."""
+    diffs: dict[str, float] = defaultdict(float)
+    for s, a, b, c in data:
+        diffs[s] += ((c == a) + (c == b)) / 2 - (a == b)
+    d = [v for v in diffs.values() if v != 0]
+    if not d:
+        return 1.0
+    observed = abs(sum(d))
+    if len(d) <= 16:  # exact enumeration
+        import itertools
+
+        hits = sum(abs(sum(x * s for x, s in zip(d, signs))) >= observed - 1e-12 for signs in itertools.product((1, -1), repeat=len(d)))
+        return hits / 2 ** len(d)
+    rng = random.Random(seed)
+    hits = sum(abs(sum(x if rng.random() < 0.5 else -x for x in d)) >= observed - 1e-12 for _ in range(reps))
+    return (hits + 1) / (reps + 1)
+
+
+def holm(pvalues: list[float]) -> list[float]:
+    """Holm step-down adjusted p-values (same order as the input)."""
+    m = len(pvalues)
+    order = sorted(range(m), key=lambda i: pvalues[i])
+    adjusted = [0.0] * m
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, min(1.0, (m - rank) * pvalues[i]))
+        adjusted[i] = running
+    return adjusted
+
+
 def _by_study(data):
     d = defaultdict(list)
     for t in data:
@@ -192,7 +225,13 @@ def analyse(h_a: dict, h_b: dict, ai: dict, *, reps: int = 1000, seed: int = 202
         for item, rows in data.items():
             by_dom[theme[item]] += rows
             if rows:
-                out["items"].append(_row({"mode": mode, "item_id": item, "domain": theme[item]}, rows, reps, f"{seed}:{mode}:{item}", margin, False))
+                row = _row({"mode": mode, "item_id": item, "domain": theme[item]}, rows, reps, f"{seed}:{mode}:{item}", margin, False)
+                row["p_sign_flip"] = sign_flip_p(rows, seed=f"{seed}:{mode}:{item}:p")
+                out["items"].append(row)
+        mode_items = [r for r in out["items"] if r["mode"] == mode]
+        for r, adj in zip(mode_items, holm([r["p_sign_flip"] for r in mode_items])):
+            r["p_holm"] = round(adj, 4)
+            r["p_sign_flip"] = round(r["p_sign_flip"], 4)
         for dom, rows in by_dom.items():
             out["domains"].append(_row({"mode": mode, "domain": dom}, rows, reps, f"{seed}:{mode}:{dom}", margin, True))
     return out

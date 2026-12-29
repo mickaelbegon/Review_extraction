@@ -31,3 +31,13 @@ def test_analysis_is_invariant_to_rater_order():
     assert a["overall"] == b["overall"]
     full = a["overall"][0]
     assert full["n_studies"] == 8 and 0 <= full["aih_agreement"] <= 1
+
+
+def test_holm_and_sign_flip():
+    from review_extraction.rater_invariant import holm, sign_flip_p
+
+    assert holm([0.01, 0.04, 0.03]) == [0.03, 0.06, 0.06]
+    same = [(f"s{i}", "x", "x", "x") for i in range(5)]
+    assert sign_flip_p(same) == 1.0
+    worse = [(f"s{i}", "x", "x", "y") for i in range(6)]  # AI disagrees with two agreeing humans in 6 studies
+    assert math.isclose(sign_flip_p(worse), 2 / 64)
